@@ -1,9 +1,9 @@
 import csv
-import models
+from csv_stats.models import ColumnStats
+import statistics
 
 def read_csv(file_path) -> list[dict[str, str]]:
     """Reads a CSV file and returns its contents as a list of dictionaries."""
-    import csv
     with open(file_path, mode='r', newline='') as csvfile:
         reader = csv.DictReader(csvfile)
         return [row for row in reader]
@@ -30,8 +30,8 @@ def compute_stats(rows: list[dict[str, str]]) -> tuple[list[ColumnStats], list[s
         count = len(values)
         minimum = min(values) if values else None
         maximum = max(values) if values else None
-        mean = sum(values) / count if count > 0 else None
-        median = sorted(values)[count // 2] if count > 0 else None
+        mean = statistics.mean(values) if values else None
+        median = statistics.median(values) if values else None
 
         stats_list.append(ColumnStats(
             name=column,

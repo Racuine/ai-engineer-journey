@@ -1,7 +1,7 @@
 import dataclasses
 
-@dataclasses.dataclass
-class ColumnStats(frozen=True):
+@dataclasses.dataclass(frozen=True)
+class ColumnStats:
     """A dataclass to hold statistics about a CSV file."""
     name: str
     count: int
