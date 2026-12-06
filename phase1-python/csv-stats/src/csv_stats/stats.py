@@ -17,29 +17,33 @@ def to_float(value: str) -> float | None:
     except ValueError:
         return None
 
-def compute_stats(rows: list[dict[str, str]]) -> tuple[list[ColumnStats], list[str]]:
-    """Computes statistics for each column in the CSV data."""
+def compute_stats(
+    rows: list[dict[str, str]],
+) -> tuple[list[ColumnStats], list[str]]:
+    """Compute stats for numeric columns; return them plus ignored column names."""
     if not rows:
-        return []
+        return [], []
 
-    columns = rows[0].keys()
-    stats_list = []
+    stats_list: list[ColumnStats] = []
+    ignored: list[str] = []
 
-    for column in columns:
-        values = [to_float(row[column]) for row in rows if to_float(row[column]) is not None]
-        count = len(values)
-        minimum = min(values) if values else None
-        maximum = max(values) if values else None
-        mean = statistics.mean(values) if values else None
-        median = statistics.median(values) if values else None
+    for column in rows[0]:
+        converted = (to_float(row[column]) for row in rows)
+        values = [v for v in converted if v is not None]
 
-        stats_list.append(ColumnStats(
-            name=column,
-            count=count,
-            minimum=minimum,
-            maximum=maximum,
-            mean=mean,
-            median=median
-        ))
+        if not values:
+            ignored.append(column)
+            continue
 
-    return stats_list
+        stats_list.append(
+            ColumnStats(
+                name=column,
+                count=len(values),
+                minimum=min(values),
+                maximum=max(values),
+                mean=statistics.mean(values),
+                median=statistics.median(values),
+            )
+        )
+
+    return stats_list, ignored
